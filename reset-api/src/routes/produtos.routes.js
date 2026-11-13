@@ -11,20 +11,9 @@ function middlewareValidarProduto(req, res, next) {
   next();
 }
 
-function middlewareValidarVenda(req, res, next) {
-  const corpo = req.body;
-  if (!corpo.itens) return res.status(400).json({ erro: "Mande a lista de itens da venda!" });
-  if (corpo.itens.length === 0) return res.status(400).json({ erro: "Sua lista de itens esta vazia!" });
-  next();
-}
-
-router.get('/', produtoController.listarTodos);
-router.get('/', produtoController.listarBaixoEstoque);
-router.get('/', produtoController.buscarPorId);
-router.post('/', middlewareValidarProduto, produtoController.criar);
-router.post('/', produtoController.entradaEstoque);
-
-router.post('/api/vendas', middlewareValidarVenda, produtoController.registrarVenda);
-router.get('/api/vendas/relatorio', produtoController.obterRelatorio);
+router.get('/api/produtos', produtoController.listarTodos);
+router.get('/api/produtos/estoque/baixo', produtoController.listarBaixoEstoque);
+router.get('/api/produtos/:id', produtoController.buscarPorId);
+router.post('/api/produtos', middlewareValidarProduto, produtoController.criar);
 
 export default router;
