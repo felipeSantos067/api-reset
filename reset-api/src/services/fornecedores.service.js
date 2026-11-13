@@ -1,29 +1,21 @@
-import { fornecedores } from '../data/dados.js';
+import * as fornecedorModel from '../models/fornecedores.model.js';
 
 export function listarTodos() {
-  return fornecedores;
+  return fornecedorModel.buscarTodas();
 }
 
-export function cadastrar(nome, contato) {
+export async function cadastrar(nome, contato) {
+  let contatoFinal = "";
+  if (contato) {
+    contatoFinal = contato;
+  }
+
   const novoFornecedor = {
-    id: fornecedores.length + 1,
     nome: nome,
-    contato: contato || ""
+    contato: contatoFinal
   };
-  fornecedores.push(novoFornecedor);import { fornecedores } from '../models/fornecedores.model.js';
 
-export function listarTodos() {
-  return fornecedores;
-}
-
-export function cadastrar(nome, contato) {
-  const novoFornecedor = {
-    id: fornecedores.length + 1,
-    nome: nome,
-    contato: contato || ""
-  };
-  fornecedores.push(novoFornecedor);
-  return novoFornecedor;
-}
+  const id = await fornecedorModel.inserir(novoFornecedor);
+  novoFornecedor._id = id;
   return novoFornecedor;
 }

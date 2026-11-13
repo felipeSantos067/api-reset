@@ -1,12 +1,13 @@
-import { produtos } from '../models/produtos.model.js';
+import * as produtoModel from '../models/produtos.model.js';
 
-export function listar(categoria) {
+export async function listar(categoria) {
+  const produtos = await produtoModel.buscarTodas();
   const filtro = categoria;
 
   if (filtro) {
     const filtrados = [];
     for (let i = 0; i < produtos.length; i++) {
-      if (produtos[i].categoria === filtro) {
+      if (produtos[i].categoria === filtro.toLowerCase()) {
         filtrados.push(produtos[i]);
       }
     }
@@ -16,7 +17,8 @@ export function listar(categoria) {
   return produtos;
 }
 
-export function listarEstoqueBaixo() {
+export async function listarEstoqueBaixo() {
+  const produtos = await produtoModel.buscarTodas();
   const estoqueBaixo = [];
   for (let i = 0; i < produtos.length; i++) {
     if (produtos[i].estoqueAtual < produtos[i].estoqueMinimo) {
@@ -27,43 +29,30 @@ export function listarEstoqueBaixo() {
 }
 
 export function buscarPorId(id) {
-  const idProcurado = id;
-  let encontrado = null;
-
-  for (let i = 0; i < produtos.length; i++) {
-    if (produtos[i].id === idProcurado) {
-      encontrado = produtos[i];
-    }
-  }
-
-  return encontrado;
+  return produtoModel.buscarPorId(id);
 }
 
-export function cadastrar(corpo) {
-  let categoriaDefinida = "";
-  if (corpo.categoria) {
-    categoriaDefinida = corpo.categoria;
-  } else {
-    categoriaDefinida = "geral";
+export async function cadastrar(corpo) {
+  let estoqueMinimo = 5;
+  if (corpo.estoqueMinimo) {
+    estoqueMinimo = Number(corpo.estoqueMinimo);
   }
 
-  let estoqueMinimoDefinido = 5;
-  if (corpo.estoqueMinimo) {
-    estoqueMinimoDefinido = Number(corpo.estoqueMinimo);
-  } else {
-    estoqueMinimoDefinido = 5;
+  let categoria = "geral";
+  if (corpo.categoria) {
+    categoria = corpo.categoria.toLowerCase();
   }
 
   const novoProduto = {
-    id: produtos.length + 1,
     nome: corpo.nome,
     preco: Number(corpo.preco),
     estoqueAtual: 0,
-    estoqueMinimo: estoqueMinimoDefinido,
-    fornecedorId: Number(corpo.fornecedorId),
-    categoria: categoriaDefinida
+    estoqueMinimo: estoqueMinimo,
+    fornecedorId: corpo.fornecedorId,
+    categoria: categoria
   };
 
-  produtos.push(novoProduto);
+  const id = await produtoModel.inserir(novoProduto);
+  novoProduto._id = id;
   return novoProduto;
 }

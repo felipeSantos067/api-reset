@@ -1,44 +1,24 @@
 import * as produtoService from '../services/produtos.service.js';
 
-export function listarTodos(req, res) {
-  const produtos = produtoService.listar(req.query.categoria);
-  return res.json(produtos);
+export async function listarTodos(req, res) {
+  const lista = await produtoService.listar(req.query.categoria);
+  return res.json(lista);
 }
 
-export function listarBaixoEstoque(req, res) {
-  return res.json(produtoService.listarEstoqueBaixo());
+export async function listarBaixoEstoque(req, res) {
+  const lista = await produtoService.listarEstoqueBaixo();
+  return res.json(lista);
 }
 
-export function buscarPorId(req, res) {
-  const produto = produtoService.buscarPorId(parseInt(req.params.id));
-  if (!produto) return res.status(404).json({ erro: "Produto nao encontrado!" });
-  return res.json(produto);
-}
-
-export function criar(req, res) {
-  const novo = produtoService.cadastrar(req.body);
-  return res.status(201).json(novo);
-}
-
-export function entradaEstoque(req, res) {
-  const { produtoId, quantidade } = req.body;
-  if (!produtoId || !quantidade || quantidade <= 0) {
-    return res.status(400).json({ erro: "Mande o produtoId e uma quantidade valida!" });
+export async function buscarPorId(req, res) {
+  const encontrado = await produtoService.buscarPorId(req.params.id);
+  if (!encontrado) {
+    return res.status(404).json({ erro: "Produto nao encontrado!" });
   }
-
-  const produtoAtualizado = produtoService.darEntrada(produtoId, quantidade);
-  if (!produtoAtualizado) return res.status(404).json({ erro: "Produto nao existe!" });
-
-  return res.status(201).json({ msg: "Estoque updated!", produto: produtoAtualizado });
+  return res.json(encontrado);
 }
 
-export function registrarVenda(req, res) {
-  const resultado = produtoService.realizarVenda(req.body.itens);
-  if (resultado.erro) return res.status(422).json({ erro: resultado.erro });
-
-  return res.status(201).json({ msg: "Venda aprovada!", novaVenda: resultado.dados });
-}
-
-export function obterRelatorio(req, res) {
-  return res.json(produtoService.gerarRelatorio());
+export async function criar(req, res) {
+  const novoProduto = await produtoService.cadastrar(req.body);
+  return res.status(201).json(novoProduto);
 }

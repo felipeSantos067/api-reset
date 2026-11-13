@@ -1,27 +1,22 @@
-import { produtos } from '../models/produtos.model.js';
-import { movimentacoes } from '../models/movimentacoes.model.js';
+import * as produtoModel from '../models/produtos.model.js';
+import * as movimentacaoModel from '../models/movimentacoes.model.js';
 
-export function darEntrada(produtoId, quantidade) {
-  let produto = null;
-  for (let i = 0; i < produtos.length; i++) {
-    if (produtos[i].id === parseInt(produtoId)) {
-      produto = produtos[i];
-    }
-  }
+export async function darEntrada(produtoId, quantidade) {
+  const produto = await produtoModel.buscarPorId(produtoId);
 
   if (!produto) {
     return null;
   }
 
-  produto.estoqueAtual += parseInt(quantidade);
+  const novoEstoque = produto.estoqueAtual + parseInt(quantidade);
+  await produtoModel.atualizar(produtoId, { estoqueAtual: novoEstoque });
+  produto.estoqueAtual = novoEstoque;
 
-  const novaMovimentacao = {
-    id: movimentacoes.length + 1,
-    produtoId: produto.id,
+  await movimentacaoModel.inserir({
+    produtoId: produtoId,
     tipo: "ENTRADA",
     quantidade: parseInt(quantidade)
-  };
+  });
 
-  movimentacoes.push(novaMovimentacao);
   return produto;
 }

@@ -1,21 +1,13 @@
-import { produtos } from '../models/produtos.model.js';
-import { vendas } from '../models/vendas.model.js';
+import * as produtoModel from '../models/produtos.model.js';
+import * as vendaModel from '../models/vendas.model.js';
 
-export function realizarVenda(itensVenda) {
-  const listaVenda = itensVenda;
-  const copiaEstoqueAntesdaVenda = [];
+export async function realizarVenda(listaVenda) {
   const itensVendidos = [];
   let totalDinheiro = 0;
 
   for (let i = 0; i < listaVenda.length; i++) {
     const item = listaVenda[i];
-    let produto = null;
-
-    for (let j = 0; j < produtos.length; j++) {
-      if (produtos[j].id === parseInt(item.produtoId)) {
-        produto = produtos[j];
-      }
-    }
+    const produto = await produtoModel.buscarPorId(item.produtoId);
 
     if (!produto) {
       return { erro: "O produto ID " + item.produtoId + " nao existe!" };
@@ -25,26 +17,33 @@ export function realizarVenda(itensVenda) {
       return { erro: "Estoque insuficiente para: " + produto.nome };
     }
 
-    copiaEstoqueAntesdaVenda.push({ produtoId: produto.id, estoqueVelho: produto.estoqueAtual });
+    const novoEstoque = produto.estoqueAtual - item.quantidade;
+    await produtoModel.atualizar(item.produtoId, { estoqueAtual: novoEstoque });
 
-    produto.estoqueAtual -= item.quantidade;
     totalDinheiro += produto.preco * item.quantidade;
 
-    itensVendidos.push({ produtoId: produto.id, nome: produto.nome, quantidade: item.quantidade, preco: produto.preco });
+    itensVendidos.push({
+      produtoId: item.produtoId,
+      nome: produto.nome,
+      quantidade: item.quantidade,
+      preco: produto.preco
+    });
   }
 
   const novaVenda = {
-    id: vendas.length + 1,
     data: new Date(),
     valorTotal: totalDinheiro,
     itens: itensVendidos
   };
-  vendas.push(novaVenda);
 
-  return { dados: novaVenda };
+  const id = await vendaModel.inserir(novaVenda);
+  novaVenda._id = id;
+
+  return { novaVenda };
 }
 
-export function gerarRelatorio() {
+export async function gerarRelatorio() {
+  const vendas = await vendaModel.buscarTodas();
   const quantidadeVendas = vendas.length;
   let faturamento = 0;
 
