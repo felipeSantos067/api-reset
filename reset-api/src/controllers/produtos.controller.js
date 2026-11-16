@@ -10,8 +10,8 @@ export async function listarBaixoEstoque(req, res) {
   return res.json(lista);
 }
 
-export async function buscarPorId(req, res) {
-  const encontrado = await produtoService.buscarPorId(req.params.id);
+export async function buscarPorId(req, res, id) {
+  const encontrado = await produtoService.buscarPorId(id);
   if (!encontrado) {
     return res.status(404).json({ erro: "Produto nao encontrado!" });
   }
