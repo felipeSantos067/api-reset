@@ -13,9 +13,9 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/fornecedores', fornecedorRoutes);
-app.use('/produtos', produtoRoutes);
-app.use('/movimentacoes', movimentacaoRoutes);
-app.use('/vendas', vendaRoutes);
+app.use('/api/fornecedores', fornecedorRoutes);
+app.use('/api/produtos', produtoRoutes);
+app.use('/api/movimentacoes', movimentacaoRoutes);
+app.use('/api/vendas', vendaRoutes);
 
 export default app;
