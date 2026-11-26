@@ -13,7 +13,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(fornecedorRoutes);
+app.use('/api/fornecedores', fornecedorRoutes);
 app.use(produtoRoutes);
 app.use(movimentacaoRoutes);
 app.use(vendaRoutes);
