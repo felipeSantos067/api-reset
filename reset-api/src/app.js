@@ -1,8 +1,8 @@
 import express from 'express';
-import fornecedorRoutes from './src/routes/fornecedores.routes.js';
-import produtoRoutes from './src/routes/produtos.routes.js';
-import movimentacaoRoutes from './src/routes/movimentacoes.routes.js';
-import vendaRoutes from './src/routes/vendas.routes.js';
+import fornecedorRoutes from './routes/fornecedores.routes.js';
+import produtoRoutes from './routes/produtos.routes.js';
+import movimentacaoRoutes from './routes/movimentacoes.routes.js';
+import vendaRoutes from './routes/vendas.routes.js';
 
 const app = express();
 
