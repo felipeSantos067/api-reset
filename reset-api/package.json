@@ -10,7 +10,7 @@
     "db:reset": "docker rm -f mongo-tarefas; docker volume rm mongo-tarefas-data",
     "predev": "npm run db:up",
     "dev": "node --watch server.js",
-    "start": "node server.js"
+    "start": "node src/server.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
